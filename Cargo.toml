@@ -81,4 +81,4 @@ wreq-util = "0.2.0"
 chromiumoxide = "0.9.1"
 
 # test
-rstest = "0.28.0"
+rstest = "0.29.0"
