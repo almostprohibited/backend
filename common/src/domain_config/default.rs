@@ -55,6 +55,12 @@ pub static DEFAULT_SETTINGS: LazyLock<HashMap<String, ClientSettings>> = LazyLoc
                 .without_http_sigs(),
         ),
         (
+            "swampdonkeyoutdoors.ca".into(), // cloudflare bot checks
+            ClientSettings::default()
+                .with_client_type(ClientType::Browser)
+                .without_http_sigs(),
+        ),
+        (
             "aagcanada.ca".into(), // shopify
             ClientSettings::default().with_proxy_type(ProxyType::Normal),
         ),
