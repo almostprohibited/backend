@@ -41,28 +41,31 @@ struct ApiPrice {
 
 impl ApiProduct {
     fn get_price(&self) -> Result<Price, RetailerError> {
-        if self.price.currency.to_lowercase() != "cad" {
-            return Err(RetailerError::ApiResponseInvalidShape(format!(
-                "Regular price is not CAD, got: {}",
-                self.price.currency
-            )));
-        }
+        // liangjian can't be trusted with their pricing
+        // they leave some products as USD, even though the cost
+        // is in CAD
 
-        if let Some(sale_price) = self.sale_price.clone()
-            && sale_price.currency.to_lowercase() != "cad"
-        {
-            return Err(RetailerError::ApiResponseInvalidShape(format!(
-                "Sale price is not CAD, got: {}",
-                self.price.currency
-            )));
-        }
+        // if self.price.currency.to_lowercase() != "cad" {
+        //     return Err(RetailerError::ApiResponseInvalidShape(format!(
+        //         "Regular price is not CAD, got: {}",
+        //         self.price.currency
+        //     )));
+        // }
+
+        // if let Some(sale_price) = self.sale_price.clone()
+        //     && sale_price.currency.to_lowercase() != "cad"
+        // {
+        //     return Err(RetailerError::ApiResponseInvalidShape(format!(
+        //         "Sale price is not CAD, got: {}",
+        //         self.price.currency
+        //     )));
+        // }
 
         let price = Price {
-            sale_price: self
-                .sale_price
-                .clone()
-                .and_then(|sale_price| Some(price_to_cents(sale_price.display.clone()).ok()?)),
-            regular_price: price_to_cents(self.price.display.clone())?,
+            sale_price: self.sale_price.clone().and_then(|sale_price| {
+                Some(price_to_cents(sale_price.display.replace("US", "")).ok()?)
+            }),
+            regular_price: price_to_cents(self.price.display.replace("US", ""))?,
         };
 
         Ok(price)

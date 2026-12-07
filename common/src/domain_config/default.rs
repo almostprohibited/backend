@@ -5,6 +5,13 @@ use crate::domain_config::{ClientSettings, ClientType, ProxyType};
 pub static DEFAULT_SETTINGS: LazyLock<HashMap<String, ClientSettings>> = LazyLock::new(|| {
     HashMap::from_iter(vec![
         (
+            // nothing wrong, just that their API
+            // returns USD pricing, even though it's
+            // displayed as CAD
+            "liangjian.ca".into(),
+            ClientSettings::default().with_proxy_type(ProxyType::Normal),
+        ),
+        (
             "italiansportinggoods.com".into(), // canadian IP check
             ClientSettings::default().with_proxy_type(ProxyType::Normal),
         ),
