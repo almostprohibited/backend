@@ -30,6 +30,15 @@ impl RetryableStrategy for RetryStrategy {
 
                 None
             }
+            Err(err) if err.is_decode() => {
+                warn!(
+                    "Got decoding error for '{:?}' ({:?}) (assuming retryable)",
+                    err.url(),
+                    err.status()
+                );
+
+                Some(Retryable::Transient)
+            }
             Err(err) => {
                 warn!("Failed to make request: {err:?}");
 
