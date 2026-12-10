@@ -16,9 +16,9 @@ use crate::{
     },
 };
 
-const PRODUCT_BASE_URL: &str = "https://frontierfirearms.ca/";
-const SITE_MAP: &str = "https://frontierfirearms.ca/xmlsitemap.php?type=categories&page=1";
-const URL: &str = "https://frontierfirearms.ca/{category}?in_stock=1&page={page}";
+const PRODUCT_BASE_URL: &str = "https://frontieroutfitters.ca/";
+const SITE_MAP: &str = "https://frontieroutfitters.ca/xmlsitemap.php?type=categories&page=1";
+const URL: &str = "https://frontieroutfitters.ca/{category}?in_stock=1&page={page}";
 
 pub struct FrontierFirearms {
     search_queries: Vec<HtmlSearchQuery>,
