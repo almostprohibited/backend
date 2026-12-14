@@ -76,6 +76,8 @@ impl HtmlRetailer for UxbridgeArms {
         Ok(products)
     }
 
+    // temporary fix until I find better solution to parse sitemap
+    // they have "root" categories but they don't include all items
     fn get_search_terms(&self) -> Vec<HtmlSearchQuery> {
         let mut terms = vec![
             HtmlSearchQuery {
@@ -89,12 +91,45 @@ impl HtmlRetailer for UxbridgeArms {
         ];
 
         vec![
-            "storage-maintenance",
-            "gear-kit",
-            "rifle-parts",
             "magazines-clips",
             "optics",
             "reloading",
+            "bipods",
+            "m-lok-parts-1",
+            "flashlights-lasers",
+            "muzzle-devices",
+            "shotgun-chokes",
+            "chassis",
+            "rifle-stocks-accessories",
+            "rifle-grips",
+            "slings",
+            "gear-sling-attachments",
+            "shotgun-barrels",
+            "shotgun-magazines",
+            "shotgun-beads",
+            "oils",
+            "gun-care",
+            "cleaning-consumables",
+            "dewey-rods",
+            "cleaning-tools-boresnakes",
+            "firearm-tools",
+            "cleaning-kits",
+            "chronographs",
+            "snap-caps",
+            "eye-protection",
+            "tactical-gear",
+            "shooting-gear",
+            "spotting-scopes-rangefinders",
+            "shooting-bags",
+            "binoculars",
+            "targets",
+            "soft-gun-cases",
+            "hard-gun-cases",
+            "ammunition-storage",
+            "hunting-calls-scents",
+            "camo-trail-cameras",
+            "trail-cameras-accessories",
+            "decoys",
         ]
         .iter()
         .for_each(|term| {
