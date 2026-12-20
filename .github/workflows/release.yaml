@@ -62,3 +62,4 @@ jobs:
           deployment-stage: ${{ env.STAGE }}
           docker-volume-path: ${{ vars.VOLUME_PATH }}
           env-file: ${{ secrets.ENV_RELEASE }}
+          env_residential_address: ${{ secrets.ENV_RESIDENTIAL_ADDRESS }}

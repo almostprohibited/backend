@@ -18,6 +18,9 @@ inputs:
     type: string
     required: true
     description: "env file contents"
+  env_residential_address:
+    type: string
+    required: false
 
 runs:
   using: "composite"
@@ -31,10 +34,11 @@ runs:
     - name: Login to ghcr.io
       run: echo ${{ inputs.github-token }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
       shell: bash
-    - name: Update and deploy MongoDB
+    - name: Update and deploy prod assets
       if: inputs.deployment-stage == 'release'
       env:
         VOLUME_PATH: ${{ inputs.docker-volume-path }}
+        ENV_RESIDENTIAL_ADDRESS: ${{ inputs.env_residential_address }}
       run: |
         set -ueo pipefail
 
@@ -43,9 +47,9 @@ runs:
         mkdir -p $VOLUME_PATH/prometheus
         touch $VOLUME_PATH/prometheus/prometheus.yml || true
 
-        docker compose -f docker-compose.yaml pull mongo mongo-express prometheus grafana
-        docker compose -f docker-compose.yaml down mongo mongo-express prometheus grafana
-        docker compose -f docker-compose.yaml up -d mongo mongo-express prometheus grafana
+        docker compose -f docker-compose.yaml pull mongo mongo-express prometheus grafana chrome
+        docker compose -f docker-compose.yaml down mongo mongo-express prometheus grafana chrome
+        docker compose -f docker-compose.yaml up -d mongo mongo-express prometheus grafana chrome
       shell: bash
     - name: Update and deploy backend API
       env:
