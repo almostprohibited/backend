@@ -15,6 +15,7 @@ use common::{constants::CHROME_URL, string_utils::get_domain};
 use futures::StreamExt;
 use reqwest::{StatusCode, header::HeaderMap};
 use tokio::{
+    net::lookup_host,
     sync::{RwLock, RwLockReadGuard},
     task::JoinHandle,
     time::{sleep, timeout},
@@ -38,10 +39,34 @@ static BROWSER: RwLock<Option<BrowserProps>> = RwLock::const_new(None);
 async fn initialize_browser() -> Result<BrowserProps, CrawlerError> {
     debug!("Starting browser");
 
-    let (browser, mut cdp_handler) = Browser::connect(
-        env::var(format!("{CHROME_URL}")).expect(&format!("Missing {CHROME_URL}")),
-    )
-    .await?;
+    let url = env::var(format!("{CHROME_URL}")).expect(&format!("Missing {CHROME_URL}"));
+
+    let Some((schema, host)) = url.split_once("://") else {
+        return Err(CrawlerError::UnhandledError(format!(
+            "Invalid {CHROME_URL}, expected normal URL format"
+        )));
+    };
+
+    // https://chromium-review.googlesource.com/c/chromium/src/+/952522
+    // they check if we are connecting via IP basically
+    // so we can't be lazy and pass in hostname
+    let address = lookup_host(host)
+        .await
+        .map_err(|_| {
+            CrawlerError::UnhandledError(format!(
+                "Invalid {CHROME_URL}, expected normal URL format"
+            ))
+        })?
+        .find(|address| address.is_ipv4() || address.is_ipv6())
+        .ok_or(CrawlerError::UnhandledError(format!(
+            "{CHROME_URL} did not resolve to IP address"
+        )))?;
+
+    let resolved_host = format!("{schema}://{}", address.to_string());
+
+    debug!("Using {resolved_host}");
+
+    let (browser, mut cdp_handler) = Browser::connect(resolved_host).await?;
 
     let handler_thread = tokio::spawn(async move {
         debug!("Starting poller");
