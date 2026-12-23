@@ -52,11 +52,7 @@ async fn initialize_browser() -> Result<BrowserProps, CrawlerError> {
     // so we can't be lazy and pass in hostname
     let address = lookup_host(host)
         .await
-        .map_err(|_| {
-            CrawlerError::UnhandledError(format!(
-                "Invalid {CHROME_URL}, expected normal URL format"
-            ))
-        })?
+        .map_err(|_| CrawlerError::UnhandledError(format!("Expected {CHROME_URL} to resolve")))?
         .find(|address| address.is_ipv4() || address.is_ipv6())
         .ok_or(CrawlerError::UnhandledError(format!(
             "{CHROME_URL} did not resolve to IP address"
