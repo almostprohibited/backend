@@ -5,12 +5,15 @@ use common::result::{
 };
 use crawler::request::{Request, RequestBuilder};
 use scraper::{Html, Selector};
-use tracing::debug;
+use tracing::{debug, warn};
 
 use crate::{
     errors::RetailerError,
     structures::{HtmlRetailer, HtmlRetailerSuper, HtmlSearchQuery, Retailer},
-    utils::ecommerce::{WooCommerce, WooCommerceBuilder},
+    utils::{
+        ecommerce::{WooCommerce, WooCommerceBuilder},
+        html::extract_element_from_element,
+    },
 };
 
 const URL: &str = "https://www.gun-shop.ca/product-category/{category}/page/{page}/?in_stock=1";
@@ -69,6 +72,13 @@ impl HtmlRetailer for WildWest {
         let woocommerce = WooCommerceBuilder::default().build();
 
         for element in fragment.select(&product_selector) {
+            // they list in stock products that aren't actually in stock
+            if extract_element_from_element(element, "span.price").is_err() {
+                warn!("Skipping product listed in stock but not in stock");
+
+                continue;
+            }
+
             let result = woocommerce.parse_product(
                 element,
                 self.get_retailer_name(),
