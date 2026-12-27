@@ -25,7 +25,7 @@ runs:
         docker build \
           --pull \
           --no-cache \
-          --platform=linux/amd64 \
+          --platform=linux/arm64 \
           -f Dockerfile-backend-chrome.dockerfile \
           -t ghcr.io/almostprohibited/backend-chrome:latest \
           .
